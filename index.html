@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="rig.ico">
+<title>Rig Synths</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&display=swap">
+<link rel="stylesheet" href="rs/styles.css">
+
+<input type="file" id="fileTape" accept="audio/*" multiple hidden>
+<div class="bg" aria-hidden="true"><div class="stripes"></div><div class="band"></div><div class="giant" id="giant">Macro</div><div id="shards"></div></div>
+
+<div class="app" id="app">
+  <nav class="switcher" aria-label="Instruments">
+    <button class="brand" id="brandBtn" aria-label="Pause menu" title="Pause menu (Menu button or Esc)"><span class="burger" aria-hidden="true">☰</span>RIG</button>
+    <span class="pad" title="Controller: previous screen">LB</span>
+    <div id="tabx" class="tabx" role="tablist" aria-label="Screens"></div>
+    <span class="pad" title="Controller: next screen">RB</span>
+    <span class="pad lt" title="Controller: previous track">LT</span>
+    <div id="tabs" class="tabs" role="tablist" aria-label="Tracks"></div>
+    <span class="pad lt" title="Controller: next track">RT</span>
+    <div class="right">
+      <div class="gtrans"><button class="gplay" id="gPlay" aria-label="Play all tracks" title="Play / stop (A on most screens, B stops everything)"><span class="ic"></span></button><button class="grec" id="gRec" aria-label="Record over the current track" title="Record over the current track (View button)"><span class="dot"></span></button><span class="gpos" id="gPos">1.1.1</span><button class="gbpm" id="gBpm" title="Song settings: tempo, key, scale, master, click">100 BPM</button><button class="dailychip" id="dailyChip" hidden>Daily</button><button class="helpbtn" id="helpBtn" aria-label="Guide and options" title="Guide (? key, Menu button)">?</button></div>
+      <div class="status" id="status"><span class="led"></span><span id="statusText">Tap a key to start the sound</span><span class="pad-on" id="padText">Controller ready</span></div>
+    </div>
+  </nav>
+
+  <section class="railbar" id="railbar" hidden></section>
+
+  <section class="bar">
+    <h1 class="name" id="instName">Macro</h1>
+    <div class="preset">
+      <button id="presetPrev" aria-label="Previous preset">‹</button>
+      <div class="plate" id="plate"><small id="presetTag">Preset 01 / 05</small><b id="presetName">Glass Organ</b></div>
+      <button id="presetNext" aria-label="Next preset">›</button>
+    </div>
+    <div class="subtitle" id="subtitle"></div>
+    <div class="seg tvseg" id="tvSeg" role="group" aria-label="Track view" hidden><button data-tv="play" title="Pads, record and your part (R3)">Play</button><button data-tv="steps" title="Step sequencer: trigs, locks, conditions (R3)">Steps</button><button data-tv="sound" title="Models and knobs (R3)">Sound</button></div>
+    <div class="arpseg" id="arpSeg" role="group" aria-label="Arpeggiator" hidden></div>
+    <div class="actions">
+      <div class="looks" id="looks" role="group" aria-label="Colour palette"><span>Look</span></div>
+      <button class="mut-btn" id="mutateBtn" title="Nudge everything a little"><span class="pad round x">X</span>Mutate</button>
+      <button class="gen-btn" id="genBtn" title="Make something entirely new"><span class="pad round y">Y</span>Generate</button>
+    </div>
+  </section>
+
+  <section class="main">
+    <div class="panel" id="leftPanel"></div>
+    <div class="hero" id="hero" tabindex="0" role="slider" aria-label="Sound picture: two controls at once. Press A to adjust with the D-pad.">
+      <canvas id="heroCanvas" aria-label="Live picture of the sound."></canvas>
+      <div class="label"><b id="heroTitle"></b><span id="heroLine"></span></div>
+      <div class="hint" id="heroHint"></div>
+      <div class="count" id="heroCount"><em>0</em> notes</div>
+      <div class="herobtns"><button id="jamBtn" class="hb" title="Jam: get graded on timing">Jam</button><button id="collectBtn" class="hb" title="Save this sound as a card (R3)">Collect</button></div>
+      <div class="jamhud" id="jamHud" hidden></div>
+    </div>
+    <div class="panel" id="voicePanel"></div>
+  </section>
+
+  <section class="page">
+    <div class="pagehead"><div id="pageTabs" class="pagetabs" role="tablist" aria-label="Pages"></div><p id="pageNote">The same eight as the Push 1 encoders. Drag up or down; double-click to reset.</p></div>
+    <div id="pageBody"></div>
+  </section>
+
+  <section class="seqbox" id="seqbox" aria-label="Step sequencer"></section>
+
+  <section class="partbar" id="partbar" hidden>
+    <div class="pinfo2" id="pInfo"></div>
+    <button class="prec" id="pRec"><span class="dot"></span>Rec</button>
+    <div class="seg pbars" role="group" aria-label="Loop length"><button data-bars="1">1</button><button data-bars="2">2</button><button data-bars="4">4</button><button data-bars="8">8</button><span>bars</span></div>
+    <canvas id="pLane" aria-label="Your part. Tap a note to remove it."></canvas>
+    <button class="act alt" id="pUndo">Undo</button>
+    <button class="act alt" id="pClear">Clear</button>
+  </section>
+
+  <section class="strip">
+    <div class="scale">
+      <div class="sel">
+        <select id="rootSel" aria-label="Key"></select>
+        <select id="scaleSel" aria-label="Scale"></select>
+      </div>
+      <span id="octText">Octave 3</span>
+    </div>
+    <div class="keys" id="keys"></div>
+    <button class="oct" id="octDown" aria-label="Octave down">−</button>
+    <button class="oct" id="octUp" aria-label="Octave up">+</button>
+  </section>
+
+  <section class="screen" id="screen" hidden></section>
+
+  <section class="mixer" id="mixer" hidden>
+    <div class="mixhead">
+      <h2 class="mixtitle">Mix</h2>
+      <button class="transport" id="mPlay"><span class="ic"></span>Play all</button>
+      <div class="bpmbox"><button class="oct" id="bpmDown" aria-label="Slower">−</button><label><span>Tempo</span><input type="number" id="bpmIn" min="60" max="180" step="1"></label><button class="oct" id="bpmUp" aria-label="Faster">+</button></div>
+      <button class="act alt" id="metroBtn" aria-pressed="false">Click</button>
+      <div class="posbig"><span>Bar · beat</span><b id="posBig">1.1.1</b></div>
+      <p class="note">Play all starts Chop and Tape together on the project clock. Every track follows this tempo.</p>
+    </div>
+    <div class="strips" id="strips"></div>
+  </section>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<input type="file" id="fileAmbient" accept="audio/*" multiple hidden>
+<input type="file" id="fileChop" accept="audio/*" hidden>
+<div class="wipe" id="wipe" aria-hidden="true"></div>
+<div class="reveal" id="reveal" aria-hidden="true"><div class="sweep"></div><div class="sweep2"></div><div class="card"><canvas id="revealSigil" width="300" height="300"></canvas><div class="txt"><span class="pop">NEW!</span><h4 id="revealName"></h4><p id="revealLine"></p></div></div></div>
+<div class="addmenu" id="addMenu" role="menu" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<section id="perform" class="perform" hidden><canvas id="perfCanvas"></canvas><div id="perfHud" class="perfhud"></div></section>
+<div id="modal" class="modal" hidden></div>
+<section id="title" class="title" hidden><canvas id="titleCanvas" aria-hidden="true"></canvas><div class="tleft"><div class="tlogo"><b>Rig</b><small>Music studio · preview</small></div><nav class="tmenu" id="tmenu" aria-label="Main menu"></nav></div><div class="tpanel" id="tpanel"></div><div class="tfoot"><span><span class="pad round a">A</span>Select</span><span><span class="pad round b">B</span>Back</span><span><span class="pad">D-pad</span>Move</span></div></section>
+<div id="coach" class="coach" hidden></div>
+<div id="capBadge" class="capbadge" hidden>● REC</div>
+<div id="srLive" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></div>
+
+<script src="rs/diag.js"></script>
+<script src="rs/instruments.js"></script>
+<script src="rs/studio.js"></script>
+<script src="rs/screens.js"></script>
+<script src="rs/engine.js"></script>
+<script src="rs/orbit.js"></script>
+<script src="rs/play.js"></script>
+<script src="rs/arp.js"></script>
+<script src="rs/samples.js"></script>
+<script src="rs/ambient.js"></script>
+<script src="rs/chop.js"></script>
+<script src="rs/tape.js"></script>
+<script src="rs/ui.js"></script>
+<script src="rs/hero.js"></script>
+<script src="rs/game.js"></script>
+<script src="rs/fairy.js"></script>
+<script src="rs/dnb.js"></script>
+<script src="rs/export.js"></script>
+<script src="rs/project.js"></script>
+<script src="rs/parts.js"></script>
+<script src="rs/seq.js"></script>
+<script src="rs/song.js"></script>
+<script src="rs/guides.js"></script>
+<script src="rs/adventure.js"></script>
+<script src="rs/showdown.js"></script>
+<script src="rs/stage.js"></script>
+<script src="rs/title.js"></script>
+<script src="rs/controls.js"></script>
+</body></html>
